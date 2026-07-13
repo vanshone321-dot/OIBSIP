@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data Analysis | Car Price Prediction</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">🚗</span>
+        <div>
+          <span class="logo-title">CarPrice<span class="accent">AI</span></span>
+          <span class="logo-sub">OASIS INFOBYTE · Task 3</span>
+        </div>
+      </div>
+      <nav class="header-nav">
+        <a href="/" class="nav-link">Predict</a>
+        <a href="/analysis" class="nav-link active">📊 Analysis</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- PAGE TITLE -->
+  <section class="hero" style="padding-bottom:24px;">
+    <h1 class="hero-title">Dataset <span class="accent">Graph Analysis</span></h1>
+    <p class="hero-sub">Visual insights from 301 CarDekho used car records</p>
+    <div class="stat-pills">
+      <span class="pill">301 Records</span>
+      <span class="pill">8 Features</span>
+      <span class="pill">Price Range: ₹0.1L – ₹35L</span>
+    </div>
+  </section>
+
+  <!-- LOADING STATE -->
+  <div id="loading-state" class="loading-wrap">
+    <div class="loading-spinner"></div>
+    <p>Loading chart data…</p>
+  </div>
+
+  <!-- CHARTS GRID -->
+  <main class="charts-main hidden" id="charts-main">
+
+    <!-- Row 1: Scatter + Year trend (wide) -->
+    <div class="charts-row two-wide">
+      <div class="card chart-card">
+        <div class="chart-header">
+          <h3>Present Price vs Selling Price</h3>
+          <span class="chart-sub">Scatter plot — strongest correlation (r ≈ 0.88)</span>
+        </div>
+        <div class="chart-wrap"><canvas id="chart-scatter"></canvas></div>
+        <p class="chart-insight">💡 The ex-showroom price is the #1 predictor — higher new price = higher resale value.</p>
+      </div>
+      <div class="card chart-card">
+        <div class="chart-header">
+          <h3>Average Selling Price by Year</h3>
+          <span class="chart-sub">Newer cars fetch significantly higher prices</span>
+        </div>
+        <div class="chart-wrap"><canvas id="chart-year"></canvas></div>
+        <p class="chart-insight">💡 Cars made after 2015 retain value much better. 2018 models average ₹9.25L.</p>
+      </div>
+    </div>
+
+    <!-- Row 2: Three distribution charts -->
+    <div class="charts-row three-col">
+      <div class="card chart-card">
+        <div class="chart-header">
+          <h3>Avg Price by Fuel Type</h3>
+          <span class="chart-sub">Diesel commands a premium</span>
+        </div>
+        <div class="chart-wrap chart-sm"><canvas id="chart-fuel-price"></canvas></div>
+        <p class="chart-insight">💡 Diesel cars sell at ~3× the price of Petrol on average.</p>
+      </div>
+      <div class="card chart-card">
+        <div class="chart-header">
+          <h3>Avg Price by Transmission</h3>
+          <span class="chart-sub">Automatic = nearly 2.5× Manual</span>
+        </div>
+        <div class="chart-wrap chart-sm"><canvas id="chart-trans-price"></canvas></div>
+        <p class="chart-insight">💡 Automatic cars average ₹9.42L vs ₹3.93L for Manual.</p>
+      </div>
+      <div class="card chart-card">
+        <div class="chart-header">
+          <h3>Avg Price by Seller Type</h3>
+          <span class="chart-sub">Dealers price 7× higher than Individuals</span>
+        </div>
+        <div class="chart-wrap chart-sm"><canvas id="chart-seller-price"></canvas></div>
+        <p class="chart-insight">💡 Individual sellers price cars much lower — often older/higher mileage vehicles.</p>
+      </div>
+    </div>
+
+    <!-- Row 3: Price distribution + Fuel count + Owner dist -->
+    <div class="charts-row three-col">
+      <div class="card chart-card">
+        <div class="chart-header">
+          <h3>Price Distribution</h3>
+          <span class="chart-sub">Number of cars per price range</span>
+        </div>
+        <div class="chart-wrap chart-sm"><canvas id="chart-price-dist"></canvas></div>
+        <p class="chart-insight">💡 Over 50% of cars are priced under ₹3L — heavily budget-range.</p>
+      </div>
+      <div class="card chart-card">
+        <div class="chart-header">
+          <h3>Fuel Type Distribution</h3>
+          <span class="chart-sub">Share of dataset by fuel</span>
+        </div>
+        <div class="chart-wrap chart-sm"><canvas id="chart-fuel-count"></canvas></div>
+        <p class="chart-insight">💡 Petrol dominates at 79%, Diesel is 20%, CNG is only 1%.</p>
+      </div>
+      <div class="card chart-card">
+        <div class="chart-header">
+          <h3>Avg Price by No. of Owners</h3>
+          <span class="chart-sub">More owners = lower resale price</span>
+        </div>
+        <div class="chart-wrap chart-sm"><canvas id="chart-owner"></canvas></div>
+        <p class="chart-insight">💡 First-owner cars (0) average ₹4.76L vs ₹1.97L for second-owner.</p>
+      </div>
+    </div>
+
+    <!-- Row 4: Model comparison (full width) -->
+    <div class="charts-row one-col">
+      <div class="card chart-card">
+        <div class="chart-header">
+          <h3>ML Model Performance Comparison</h3>
+          <span class="chart-sub">R² score on test set (higher = better)</span>
+        </div>
+        <div class="chart-wrap chart-md"><canvas id="chart-models"></canvas></div>
+        <p class="chart-insight">💡 Random Forest and Gradient Boosting significantly outperform linear models — capturing non-linear relationships.</p>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="footer">
+    <p>Built for <strong>AICTE OASIS INFOBYTE SIP</strong> · Task 3 · Car Price Prediction with ML</p>
+    <p><a href="/">← Back to Prediction</a> &nbsp;|&nbsp; Dataset: <a href="https://www.cardekho.com" target="_blank">CarDekho.com</a></p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='analysis.js') }}"></script>
+</body>
+</html>

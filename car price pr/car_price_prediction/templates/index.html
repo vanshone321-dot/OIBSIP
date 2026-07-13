@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Car Price Prediction | OASIS INFOBYTE</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">🚗</span>
+        <div>
+          <span class="logo-title">CarPrice<span class="accent">AI</span></span>
+          <span class="logo-sub">OASIS INFOBYTE · Task 3</span>
+        </div>
+      </div>
+      <nav class="header-nav">
+        <a href="/" class="nav-link active">Predict</a>
+        <a href="/analysis" class="nav-link">📊 Analysis</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <h1 class="hero-title">Predict Your Car's <span class="accent">Selling Price</span></h1>
+    <p class="hero-sub">Random Forest model · CarDekho dataset · R² = <strong>0.96</strong></p>
+    <div class="stat-pills">
+      <span class="pill">📊 301 Cars Trained</span>
+      <span class="pill">🎯 96% Accuracy (R²)</span>
+      <span class="pill">⚡ Instant Prediction</span>
+      <span class="pill">MAE ±0.64 Lakhs</span>
+    </div>
+  </section>
+
+  <!-- MAIN -->
+  <main class="main-grid">
+
+    <!-- LEFT: Form -->
+    <section class="card form-card">
+      <h2 class="card-title">Enter Car Details</h2>
+      <form id="predict-form" novalidate>
+
+        <!-- Car Model + Year -->
+        <div class="form-row two-col">
+          <div class="form-group">
+            <label for="car_name">Car Model <span class="label-hint">(reference only)</span></label>
+            <select id="car_name" name="car_name">
+              <option value="" disabled selected>Select a model</option>
+              {% for name in car_names %}
+              <option value="{{ name }}">{{ name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="year">Year of Manufacture <span class="req">*</span></label>
+            <select id="year" name="year" required>
+              <option value="" disabled selected>Select year</option>
+              {% for y in range(year_max, year_min - 1, -1) %}
+              <option value="{{ y }}">{{ y }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <!-- Present Price + KMs -->
+        <div class="form-row two-col">
+          <div class="form-group">
+            <label for="present_price">Ex-Showroom Price <span class="label-hint">(Lakhs)</span> <span class="req">*</span></label>
+            <input type="number" id="present_price" name="present_price"
+              min="0.1" max="200" step="0.01" placeholder="e.g. 5.59" required />
+            <span class="field-hint">Current new car price from dealer</span>
+          </div>
+          <div class="form-group">
+            <label for="driven_kms">Kilometres Driven <span class="req">*</span></label>
+            <input type="number" id="driven_kms" name="driven_kms"
+              min="0" max="600000" step="500" placeholder="e.g. 27000" required />
+            <span class="field-hint">Total odometer reading</span>
+          </div>
+        </div>
+
+        <!-- Fuel Type -->
+        <div class="form-row">
+          <div class="form-group">
+            <label>Fuel Type <span class="req">*</span></label>
+            <div class="radio-group">
+              <label class="radio-card"><input type="radio" name="fuel_type" value="Petrol" checked /><span>⛽ Petrol</span></label>
+              <label class="radio-card"><input type="radio" name="fuel_type" value="Diesel" /><span>🛢 Diesel</span></label>
+              <label class="radio-card"><input type="radio" name="fuel_type" value="CNG" /><span>💨 CNG</span></label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Seller + Transmission -->
+        <div class="form-row two-col">
+          <div class="form-group">
+            <label>Seller Type <span class="req">*</span></label>
+            <div class="radio-group">
+              <label class="radio-card"><input type="radio" name="selling_type" value="Dealer" checked /><span>🏪 Dealer</span></label>
+              <label class="radio-card"><input type="radio" name="selling_type" value="Individual" /><span>👤 Individual</span></label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Transmission <span class="req">*</span></label>
+            <div class="radio-group">
+              <label class="radio-card"><input type="radio" name="transmission" value="Manual" checked /><span>🔧 Manual</span></label>
+              <label class="radio-card"><input type="radio" name="transmission" value="Automatic" /><span>🤖 Automatic</span></label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Previous Owners -->
+        <div class="form-row">
+          <div class="form-group">
+            <label>Previous Owners <span class="req">*</span></label>
+            <div class="owner-toggle">
+              <button type="button" class="owner-btn active" data-value="0">0 — First Owner</button>
+              <button type="button" class="owner-btn" data-value="1">1 — Second Owner</button>
+              <button type="button" class="owner-btn" data-value="3">3+ — Third Owner</button>
+            </div>
+            <input type="hidden" id="owner" name="owner" value="0" />
+          </div>
+        </div>
+
+        <!-- Error -->
+        <div id="form-error" class="form-error hidden">
+          <span>⚠️ </span><span id="form-error-text"></span>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="btn-predict" id="submit-btn">
+          <span id="btn-text">🔮 Predict Selling Price</span>
+          <span id="btn-spinner" class="spinner hidden"></span>
+        </button>
+
+      </form>
+    </section>
+
+    <!-- RIGHT -->
+    <aside class="right-col">
+
+      <!-- Placeholder -->
+      <div class="card placeholder-card" id="placeholder-card">
+        <div class="placeholder-icon">🏷️</div>
+        <p>Fill in the car details and click <strong>Predict</strong> to see the estimated selling price.</p>
+      </div>
+
+      <!-- Result card -->
+      <div class="card result-card hidden" id="result-card">
+        <div class="result-header">
+          <span class="result-label">Estimated Selling Price</span>
+          <span class="result-badge" id="result-badge">Mid-Range</span>
+        </div>
+        <div class="result-price">
+          ₹ <span id="result-value">0.00</span>
+          <span class="result-unit">Lakhs</span>
+        </div>
+
+        <!-- Depreciation row -->
+        <div class="result-dep-row" id="result-dep-row">
+          <span class="dep-label">Depreciation</span>
+          <span class="dep-value" id="dep-value">—</span>
+        </div>
+
+        <div class="result-meta" id="result-meta"></div>
+
+        <!-- Price bar -->
+        <div class="result-bar-wrap">
+          <div class="result-bar-track">
+            <div class="result-bar-fill" id="result-bar"></div>
+          </div>
+          <div class="result-bar-labels"><span>₹0L</span><span>₹50L</span></div>
+        </div>
+
+        <!-- Mini breakdown -->
+        <div class="breakdown" id="breakdown"></div>
+
+        <p class="result-note">* Based on CarDekho market data. Actual price may vary.</p>
+      </div>
+
+      <!-- Feature importance card -->
+      <div class="card info-card">
+        <h3 class="info-title">📈 What Drives the Price?</h3>
+        <div class="importance-list">
+          <div class="imp-row">
+            <span class="imp-label">Present Price</span>
+            <div class="imp-bar-wrap"><div class="imp-bar" style="width:88%"></div></div>
+            <span class="imp-pct">88%</span>
+          </div>
+          <div class="imp-row">
+            <span class="imp-label">Car Age</span>
+            <div class="imp-bar-wrap"><div class="imp-bar" style="width:6%"></div></div>
+            <span class="imp-pct">6%</span>
+          </div>
+          <div class="imp-row">
+            <span class="imp-label">KMs Driven</span>
+            <div class="imp-bar-wrap"><div class="imp-bar" style="width:3%"></div></div>
+            <span class="imp-pct">3%</span>
+          </div>
+          <div class="imp-row">
+            <span class="imp-label">Transmission</span>
+            <div class="imp-bar-wrap"><div class="imp-bar" style="width:1%"></div></div>
+            <span class="imp-pct">1%</span>
+          </div>
+          <div class="imp-row">
+            <span class="imp-label">Fuel Type</span>
+            <div class="imp-bar-wrap"><div class="imp-bar" style="width:0.7%"></div></div>
+            <span class="imp-pct">0.7%</span>
+          </div>
+          <div class="imp-row">
+            <span class="imp-label">Seller Type</span>
+            <div class="imp-bar-wrap"><div class="imp-bar" style="width:0.3%"></div></div>
+            <span class="imp-pct">0.3%</span>
+          </div>
+        </div>
+        <a href="/analysis" class="view-analysis-btn">View Full Analysis →</a>
+      </div>
+
+      <!-- Model info card -->
+      <div class="card info-card">
+        <h3 class="info-title">🤖 Model Info</h3>
+        <table class="stats-table">
+          <tr><td>Algorithm</td><td><strong>Random Forest</strong></td></tr>
+          <tr><td>R² Score</td><td><strong>0.9599</strong></td></tr>
+          <tr><td>MAE</td><td><strong>0.64 Lakhs</strong></td></tr>
+          <tr><td>RMSE</td><td><strong>0.96 Lakhs</strong></td></tr>
+          <tr><td>Trees</td><td><strong>100 estimators</strong></td></tr>
+          <tr><td>Training Set</td><td><strong>240 samples</strong></td></tr>
+          <tr><td>Test Set</td><td><strong>61 samples</strong></td></tr>
+        </table>
+      </div>
+
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <p>Built for <strong>AICTE OASIS INFOBYTE SIP</strong> · Task 3 · Car Price Prediction with ML</p>
+    <p>Dataset: <a href="https://www.cardekho.com" target="_blank">CarDekho.com</a> &nbsp;|&nbsp; <a href="/analysis">📊 View Analysis</a></p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

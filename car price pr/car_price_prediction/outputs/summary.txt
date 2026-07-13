@@ -1,0 +1,36 @@
+
+==============================================================
+  CAR PRICE PREDICTION - RESULTS SUMMARY
+  AICTE OASIS INFOBYTE SIP - Task 3
+==============================================================
+
+Dataset       : CarDekho Used Cars (cardekho.com)
+Total Samples : 301
+Features Used : ['Present_Price', 'Driven_kms', 'Fuel_Type', 'Selling_type', 'Transmission', 'Owner', 'Car_Age']
+
+--- Model Performance (Test Set) ---
+            Model      MAE     RMSE       R2    CV_R2
+Gradient Boosting 0.547235 0.883783 0.966093 0.887847
+    Random Forest 0.642846 0.978617 0.958426 0.881553
+ Ridge Regression 1.218263 1.875315 0.847332 0.844123
+Linear Regression 1.221932 1.879250 0.846690 0.844044
+ Lasso Regression 1.217686 1.891555 0.844676 0.826617
+
+--- Best Model (After Tuning) ---
+Model         : Random Forest Regressor
+Best Params   : {'max_depth': None, 'min_samples_split': 2, 'n_estimators': 100}
+MAE           : 0.6364  Lakhs
+RMSE          : 0.9617  Lakhs
+R2 Score      : 0.9599
+
+--- Saved Outputs ---
+  outputs/01_selling_price_distribution.png
+  outputs/02_correlation_heatmap.png
+  outputs/03_price_by_category.png
+  outputs/04_scatter_plots.png
+  outputs/05_feature_importance.png
+  outputs/06_actual_vs_predicted.png
+  outputs/07_model_comparison.png
+  outputs/model_results.csv
+  models/best_random_forest.pkl
+==============================================================
