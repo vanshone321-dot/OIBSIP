@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spam Shield | ML Email Detector</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="background-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>Spam Shield</h1>
+            <p>Advanced Machine Learning Spam Detection</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('detector')">Detector</button>
+            <button class="tab-btn" onclick="switchTab('analytics')">Graph Analysis</button>
+        </div>
+
+        <main id="detector" class="tab-content active">
+            <div class="input-section">
+                <textarea id="messageInput" placeholder="Type or paste your email / SMS message here..."></textarea>
+                <button id="predictBtn">
+                    <span class="btn-text">Analyze Message</span>
+                    <span class="loader hidden"></span>
+                </button>
+            </div>
+            
+            <div id="resultCard" class="result-card hidden">
+                <div class="result-icon"></div>
+                <h2 id="resultTitle">Scanning...</h2>
+                <p id="resultDesc"></p>
+            </div>
+        </main>
+
+        <main id="analytics" class="tab-content">
+            <div class="analytics-card">
+                <h2>Dataset Distribution</h2>
+                <p>The balance of normal messages (ham) vs spam messages in our training set.</p>
+                <img src="/images/spam_distribution.png" alt="Spam Distribution Chart">
+            </div>
+            <div class="analytics-card">
+                <h2>Model Performance (Confusion Matrix)</h2>
+                <p>Shows how well the model predicts each class. Darker squares indicate higher numbers.</p>
+                <img src="/images/confusion_matrix.png" alt="Confusion Matrix">
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
